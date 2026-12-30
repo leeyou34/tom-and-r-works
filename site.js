@@ -1,0 +1,161 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const menu = $('menu-toggle');
+const head = document.querySelector('header');
+menu.hidden = false;
+head.classList.add('js');
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  head.classList.toggle('expanded', open);
+}
+if ($('gallery')) {
+  const picks = [...document.querySelectorAll('.thumb')];
+  const stage = document.querySelector('.stage-img');
+  const box = $('lightbox'), pane = box.querySelector('.lb-scroll'), large = document.createElement('img');
+  large.id='large';
+  let current = 0, expanded = 0, trigger = null;
+  const wrap = i => (i + picks.length) % picks.length;
+  const number = i => String(i + 1).padStart(2, '0') + ' / ' + String(picks.length).padStart(2, '0');
+  const byKey = k => picks.findIndex(p => p.dataset.key === k);
+  function selectView(n, moveFocus=false) {
+    current=wrap(n);
+    const pick=picks[current], d=pick.dataset;
+    stage.srcset=d.srcset;
+    stage.src=d.normal;
+    stage.alt=d.alt;
+    $('view-title').textContent=d.title;
+    $('view-copy').textContent=d.copy;
+    $('view-index').textContent=number(current);
+    $('enlarge').setAttribute('aria-label','Enlarge '+d.title);
+    picks.forEach(t=>t.setAttribute('aria-pressed', String(t===pick)));
+    const rail=pick.parentElement, r=rail.getBoundingClientRect(), rect=pick.getBoundingClientRect();
+    if(rect.right>r.right-4||rect.left<r.left+4) rail.scrollLeft+=rect.left-r.left+(rect.width-r.width)/2;
+    if(moveFocus)pick.focus({preventScroll:true});
+  }
+  function zoom(to,x=.5,y=.5){
+    pane.classList.toggle('zoomed',to);
+    $('zoom').textContent=to?'Fit view':'Zoom in';
+    $('zoom').setAttribute('aria-pressed',String(to));
+    if(to){
+      pane.style.setProperty('--native-width',large.naturalWidth+'px');
+      pane.scrollLeft=x*pane.scrollWidth-pane.clientWidth/2;
+      pane.scrollTop=y*pane.scrollHeight-pane.clientHeight/2;
+    } else {pane.scrollLeft=0;pane.scrollTop=0;}
+  }
+  function enlarge(n,from=null){
+    expanded=wrap(n);
+    const d=picks[expanded].dataset;
+    if(from)trigger=from;
+    zoom(false);
+    if(!large.isConnected)pane.appendChild(large);
+    large.src=d.large;
+    large.alt=d.alt;
+    $('lb-title').textContent=number(expanded)+'   ·   '+d.title;
+    if (!box.open) box.showModal();
+  }
+  function move(k) {
+    if(box.open)enlarge(expanded+k);
+    else selectView(current+k,picks.includes(document.activeElement));
+  }
+  picks.forEach((t,i)=>t.onclick=()=>selectView(i));
+  $('enlarge').onclick=()=>enlarge(current,$('enlarge'));
+  document.querySelectorAll('[data-open]').forEach(t=>t.onclick=()=>enlarge(byKey(t.dataset.open),t));
+  document.querySelectorAll('[data-move]').forEach(t=>t.onclick=()=>move(Number(t.dataset.move)));
+  $('dismiss').onclick=()=>box.close();
+  box.addEventListener('close',()=>{
+    if(trigger===$('enlarge'))selectView(expanded);
+    zoom(false);
+    large.remove();
+    large.removeAttribute('src');
+    trigger?.focus({preventScroll:true});
+  });
+  $('zoom').onclick=()=>zoom(!pane.classList.contains('zoomed'));
+  large.onclick=ev=>{
+    const r=large.getBoundingClientRect();
+    const k=Math.min(r.width/large.naturalWidth,r.height/large.naturalHeight);
+    const w=large.naturalWidth*k, h=large.naturalHeight*k;
+    zoom(!pane.classList.contains('zoomed'),(ev.clientX-r.left-(r.width-w)/2)/w,(ev.clientY-r.top-(r.height-h)/2)/h);
+  };
+  document.addEventListener('keydown',ev=>{
+    if(ev.altKey||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;
+    if(!box.open && !$('gallery').contains(ev.target))return;
+    if(box.open && pane.classList.contains('zoomed') && pane.contains(ev.target))return;
+    if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+      ev.preventDefault();move(ev.key==='ArrowLeft'?-1:1);
+    }
+  });
+  for(const el of [$('enlarge'),pane]){
+    let start=null;
+    el.addEventListener('touchstart',e=>{
+      start=(e.touches.length===1&&!pane.classList.contains('zoomed'))?e.touches[0]:null;
+    },{passive:true});
+    el.addEventListener('touchend',e=>{
+      if(!start)return;
+      const end=e.changedTouches[0], dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+      if(Math.abs(dx)>48&&Math.abs(dx)>1.6*Math.abs(dy)){
+        if(e.cancelable)e.preventDefault();
+        move(dx>0?-1:1);
+      }
+      start=null;
+    },{passive:false});
+    el.addEventListener('touchcancel',()=>{start=null;});
+  }
+  function deepLink(){
+    const n=byKey(location.hash.replace(/^#view-/,''));
+    if(n>=0)selectView(n);
+  }
+  window.addEventListener('hashchange',deepLink);
+  deepLink();
+}
+menu.addEventListener('click', () => setMenu(!head.classList.contains('expanded')));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && head.classList.contains('expanded')) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener('focusin', e => { if (!head.contains(e.target)) setMenu(false); });
+document.addEventListener('click', e => { if (!head.contains(e.target)) setMenu(false); });
+window.matchMedia('(max-width: 800px)').addEventListener('change', () => setMenu(false));
+if ($('switch')) {
+  $('switch').hidden=false;
+  const plates=[...document.querySelectorAll('.visual')];
+  let active=0;
+  document.querySelectorAll('[data-step]').forEach(b => b.onclick=()=>{
+    active=(active+Number(b.dataset.step)+plates.length)%plates.length;
+    plates.forEach((item,i)=>item.hidden=i!==active);
+  });
+}
+if ($('explain')) {
+  const picture=document.querySelector('.postfig img');
+  const group=document.querySelectorAll('[data-angle]');
+  group.forEach(b=> b.onclick=()=>{
+    const level=b.dataset.angle==='0';
+    group.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
+    picture.src=picture.src.replace(/(upright|waterline)\.svg$/,level?'upright.svg':'waterline.svg');
+    picture.alt=level?'An upright hull with its deck above water.':'A tilted hull with the right edge of its deck below the waterline.';
+    $('explain').textContent=level?'The gold marker is above the waterline. Compare this with the tilted hull.':'The gold marker on the right edge of the deck is below the dashed waterline.';
+  });
+}
+if ($('topic')) {
+  let category='game';
+  const notes={game:$('message').value,model:'Could you show the model from above and include a wireframe view?',sim:'Could you show the same landscape at two points in time?',shelf:'How much space would a display model need on my shelf?'};
+  $('topic').value=category;
+  $('topic').onchange=()=>{
+    notes[category]=$('message').value;
+    category=$('topic').value;
+    $('message').value=notes[category];
+    $('copied').textContent='';
+  };
+  $('message').oninput=()=>{$('copied').textContent=''};
+  $('copy').onclick=async()=>{
+    if(!$('message').value.trim()){$('copied').textContent='Write a question first.';$('message').focus();return;}
+    try {
+      await navigator.clipboard.writeText($('message').value);
+      $('copied').textContent='Question copied. Nothing has been sent.';
+    } catch {
+      $('message').focus();$('message').select();
+      $('copied').textContent='Question selected. Use your device’s Copy command.';
+    }
+  };
+}

@@ -1,0 +1,183 @@
+/* Follow-up inside the waterline entry. Keep typography and spacing tied to site.css. */
+.nelson{--water:#87dce6;--tilt:#f1c27f;--gap:clamp(8px,1.3vw,20px);font-variant-numeric:tabular-nums}
+.nl-crumb,.nl-heading,.nl-result,.nl-topline,.nl-zoom-head,.nl-zoom-nav,.nl-depth{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nl-crumb{padding-top:10px;color:var(--slate)}
+.nl-crumb .wrap{width:auto;padding:0;margin:0}
+.nl-first{padding:24px 0 clamp(42px,5vw,76px)}
+.nl-heading{align-items:flex-end;flex-wrap:wrap;gap:18px}
+.nl-heading .eyebrow{margin:0 0 8px}
+.nl-heading h1{font-size:clamp(48px,5.15vw,76px);line-height:1.05}
+.nl-guide{font-size:17px;line-height:1.45;color:#c7d1d7;margin:16px 0 24px;max-width:unset}
+.nl-controls,.nl-times{display:flex}
+.nl-controls{border:1px solid #526570;padding:3px;flex:none}
+.nl-controls button,.nl-times button{font-size:15px;font-weight:600;padding:0 21px;min-height:44px;line-height:1.25}
+.nl-controls button[aria-pressed="true"],.nl-times button[aria-pressed="true"]{color:var(--navy);background:var(--brass)}
+.nl-controls button[aria-pressed="false"]:hover,.nl-times button[aria-pressed="false"]:hover,.nl-zoom-nav button:hover,.nl-zoom-head button:hover{background:#2e414f}
+.nl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.nl-frame{background:var(--sea);position:relative;display:flex;flex-direction:column;min-width:0}
+.nl-photo{display:block;position:relative;width:100%;min-width:0;cursor:zoom-in;overflow:hidden}
+.nl-photo img{width:100%;height:auto;aspect-ratio:1.32;object-fit:cover;object-position:50% 50%}
+[data-view="low"] .nl-photo img{aspect-ratio:1920/1055;object-fit:contain}
+.nl-stamp,.nl-expand{display:flex;align-items:center;position:absolute;top:14px;line-height:1;height:32px;background:rgba(9,23,33,.9);color:white;pointer-events:none}
+.nl-stamp{left:14px;padding:0 12px;gap:10px;font-size:13px;font-weight:600}
+.nl-stamp span{color:#f6d497;font:600 14px/1 var(--mono)}
+.nl-expand{right:14px;justify-content:center;width:32px;opacity:.86}
+.nl-photo:disabled{cursor:default}
+.nl-photo:disabled .nl-expand{display:none}
+.nl-photo:hover .nl-expand{background:var(--brass);color:var(--navy);opacity:1}
+.nl-frame dl{display:grid;grid-template-columns:1fr 1fr;padding:clamp(14px,1.6vw,24px) 0}
+.nl-frame dl>div{padding:0 clamp(12px,1.6vw,24px)}
+.nl-frame dl>div+div{border-left:1px solid #3c505d}
+.nl-frame dt,.nl-trace>div:first-child span,.nl-depth{font-weight:500;color:#c4d2da;font-size:14px;line-height:1.35}
+.nl-frame dt:first-letter{text-transform:uppercase}
+.nl-frame dd{font-size:clamp(30px,3vw,44px);font-weight:600;line-height:1.13;letter-spacing:-.045em;margin-top:6px;white-space:nowrap}
+.nl-frame dd small{font-size:.59em;margin-left:-.1em}
+.nl-water{color:var(--water)}
+.nl-tilt{color:var(--tilt)}
+.nl-result{gap:24px;margin-top:24px}
+.nl-result p{max-width:850px;color:#e1e7eb;font-size:clamp(18px,1.5vw,22px);line-height:1.5;letter-spacing:-.01em}
+.nl-result strong{font-weight:600;white-space:nowrap}
+.nl-result a{flex:none}
+#nl-zoom{margin:auto;padding:0;color:var(--white);background:var(--navy);border:1px solid var(--hair);width:min(96vw,1300px);max-width:96vw;max-height:96dvh}
+#nl-zoom::backdrop{background:#070e16eb}
+body:has(#nl-zoom[open]){overflow:hidden}
+.nl-zoom-head,.nl-zoom-nav{padding:6px 14px;line-height:1.4}
+.nl-full img{width:100%;max-height:calc(96dvh - 125px);object-fit:contain;background:#060e15}
+.nl-zoom-nav button,.nl-zoom-head button{display:grid;place-items:center;border:1px solid var(--hair);font-size:15px;padding:5px 12px}
+.nl-zoom-nav p{text-align:center;font-weight:600;color:var(--brass)}
+.nl-replay,.nl-battle{padding-block:clamp(44px,5vw,76px)}
+.nl-replay h2,.nl-battle h2{font-size:clamp(36px,3.6vw,50px)}
+.nl-story,.nl-instruments,.nl-battle-grid{display:grid;gap:clamp(28px,4vw,70px);grid-template-columns:repeat(2,minmax(0,1fr))}
+.nl-story{color:#d8e3e9;margin:22px 0 36px}
+.nl-story p+p{margin:0}
+.nl-instruments,.nl-battle-grid{grid-template-columns:1.36fr minmax(0,1fr);align-items:start;gap:clamp(24px,3.4vw,56px)}
+.nl-movie{min-width:0}
+.nl-movie video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#080f15}
+.nl-movie figcaption,.nl-hint,.nl-battle-hint{color:var(--slate);font-size:14px;line-height:1.55;margin:14px 0 0;max-width:unset}
+.nl-topline{border-bottom:1px solid #435865;padding-bottom:10px;line-height:1.2}
+.nl-topline .mono{color:var(--brass)}
+.nl-topline b,.nl-times button{font-family:var(--mono)}
+.nl-topline b{font-size:23px}
+.nl-trace{display:grid;grid-template-columns:125px 1fr;align-items:center;gap:12px;margin-top:20px}
+.nl-trace b{display:block;font-size:27px;letter-spacing:-.03em;line-height:1.4}
+.nl-plot{position:relative;height:78px;margin-right:58px}
+.nl-plot svg{overflow:visible;width:100%;height:100%;cursor:crosshair}
+.nl-plot polygon,.nl-plot polyline,.nl-plot line,.nl-plot circle{pointer-events:none}
+.nl-plot span{position:absolute;left:calc(100% + 9px);top:-6px;white-space:nowrap;font:12px/1.1 var(--mono);color:var(--slate)}
+.nl-plot span:last-child{top:auto;bottom:-6px}
+.nl-rules{vector-effect:non-scaling-stroke;stroke:#435865;fill:none}
+.nl-interact{margin-top:10px}
+#nl-seek{display:block;width:100%;height:44px;accent-color:var(--brass);cursor:ew-resize;margin:0}
+#nl-seek:focus-visible{outline:2px solid var(--brass)}
+.nl-times{gap:6px}
+.nl-times button{border:1px solid #596f7c;flex:1}
+.nl-depth{margin-top:16px}
+.nl-depth b{font-size:18px;color:var(--white)}
+.nl-hint{border-top:1px solid #435865;padding-top:16px;margin-top:24px}
+.nl-battle-grid{margin:30px 0 18px}
+/* Reserve the maximum caption height. Seeking or playback never shifts the controls. */
+.nl-subtitles{display:grid;border-inline-start:3px solid var(--brass);padding:12px 16px;margin:0 0 14px;background:var(--sea);line-height:1.45}
+.nl-subtitles>[data-cue-frame]{visibility:hidden;grid-area:1/1;display:flex;flex-direction:column;align-self:center;gap:4px;min-width:0}
+.nl-subtitles>[data-cue-frame].nl-now{visibility:visible}
+.nl-subtitles strong{font-size:17px;font-weight:600;color:var(--white)}
+.nl-subtitles span span{font-size:15px;color:#c7dae3}
+.nl-battle-grid p:first-child{color:#d5dfe4}
+.nl-battle table{width:100%;border-collapse:collapse;margin-top:20px;line-height:1.4;font-size:clamp(15px,1.36vw,19px)}
+.nl-battle :is(th,td){text-align:right;padding:6px 0;border-bottom:1px solid var(--hair)}
+.nl-battle th:first-child{text-align:left}
+.nl-battle thead th{color:var(--slate);font-size:14px;font-weight:500}
+.nl-battle tbody th{font:600 16px/1.25 var(--mono)}
+.nl-battle td:nth-child(2){color:var(--water)}
+.nl-battle td:nth-child(3){color:var(--tilt)}
+.nl-battle tbody button:enabled{color:var(--brass);text-decoration:underline;text-underline-offset:4px}
+.nl-battle tbody button:disabled span{display:none}
+.nl-battle tbody button:disabled{cursor:default}
+.nl-battle tr.nl-active,.nl-battle tbody tr:hover{background:var(--steel)}
+.nl-original{border-top:1px solid var(--hair);padding:60px 0}
+.nl-original p{font-size:20px;color:var(--slate);margin-top:18px}
+@media(max-width:1120px){
+ .nl-frame dt span{display:none}
+ .nl-photo img{aspect-ratio:1.04}
+ .nl-stamp{top:9px;left:9px;height:28px;font-size:0;padding:0 9px;gap:0}
+ .nl-expand{right:9px;top:9px;width:28px;height:28px}
+ .nl-trace{grid-template-columns:108px 1fr}
+ .nl-trace b{font-size:24px}
+ .nl-instruments,.nl-battle-grid{grid-template-columns:1.15fr minmax(0,1fr)}
+ .nl-plot{height:62px}
+}
+@media(max-width:925px){
+ .nl-instruments,.nl-battle-grid{grid-template-columns:minmax(0,1fr)}
+ .nl-plot{height:78px}
+ .nl-frame dl>div{padding:0 9px}
+ .nl-frame dd{font-size:clamp(22px,3.3vw,30px)}
+ .nl-result{flex-direction:column;align-items:start;gap:8px}
+ .nl-story{gap:20px}
+}
+@media(min-width:721px){
+ /* The mast sits in the upper left of the low-angle series. Keep the tag off the ship. */
+ [data-view="low"] .nl-frame{padding-top:44px}
+ [data-view="low"] .nl-stamp{inset:0 12px auto;justify-content:flex-start;height:44px;padding:0;gap:10px;font-size:13px;background:none}
+}
+@media(max-width:720px){
+ .nl-first,.nl-crumb{width:calc(100% - 32px)}
+ .nl-first{padding-top:16px}
+ .nl-story{grid-template-columns:1fr;gap:14px;margin:20px 0 24px}
+ .nl-heading{align-items:flex-start;flex-direction:column;gap:16px}
+ .nl-controls{width:100%;padding:2px}
+ .nl-controls button{flex:1;padding:0 10px;font-size:14px}
+ .nl-guide{margin:14px 0 16px;font-size:15px}
+ .nl-frame{padding-top:36px}
+ .nl-stamp{color:var(--white);top:0;left:0;right:0;padding:0;height:36px;background:none;justify-content:center}
+ .nl-expand{display:none}
+ .nl-photo img{aspect-ratio:.85}
+ .nl-frame dl{grid-template-columns:1fr;padding:12px 10px;text-align:center;gap:10px}
+ .nl-frame dl>div{padding:0}
+ .nl-frame dl>div+div{border:0;border-top:1px solid var(--hair);padding-top:10px}
+ .nl-frame dd{font-size:clamp(20px,5.8vw,30px);margin-top:3px}
+ .nl-frame dt{font-size:13px}
+ .nl-result p{font-size:17px}
+ .nl-result{margin-top:16px}
+ .nl-first{padding-bottom:24px}
+ .nl-zoom-head,.nl-zoom-nav{padding:5px 8px;gap:4px}
+ .nl-zoom-nav p{font-size:14px}
+ .nl-zoom-head .mono{font-size:11px}
+ .nl-zoom-head button,.nl-zoom-nav button{padding:0 6px}
+ .nl-topline b{font-size:20px}
+ .nl-battle-grid,.nl-instruments{gap:24px}
+ .nl-battle table{font-size:15px}
+ .nl-battle thead th,.nl-battle tbody th{font-size:13px}
+ .nl-times button{padding:0 5px}
+ .nl-trace{grid-template-columns:98px 1fr}
+ .nl-plot{height:64px}
+ .nl-plot span{font-size:11px}
+ .nl-trace>div:first-child span{font-size:13px}
+ .nl-battle .eyebrow,.nl-replay .eyebrow{font-size:12px;letter-spacing:.035em}
+ .nl-battle,.nl-replay .wrap{width:calc(100% - 36px)}
+}
+@media(max-width:480px){
+ .nl-photo img{aspect-ratio:.72}
+ .nelson{--gap:5px}
+ .nl-crumb .mono{font-size:11px}
+ .nl-first .eyebrow{font-size:12px;letter-spacing:.06em}
+ .nl-frame dl{padding:11px 5px;gap:8px}
+ .nl-frame dl>div+div{padding-top:8px}
+ .nl-result strong{white-space:normal}
+ .nl-plot{margin-right:51px}
+}
+@media(max-width:360px){
+ .nl-crumb a{font-size:13px}
+ .nl-crumb .crumbs{gap:7px}
+ .nl-frame dl{padding-inline:2px}
+ .nl-frame dd{font-size:19px}
+ .nl-first,.nl-crumb{width:calc(100% - 24px)}
+ .nl-crumb .mono{font-size:10px}
+ .nl-battle thead th{font-size:12px}
+ .nl-battle tbody th{font-size:12px}
+ .nl-battle table,.nl-zoom-nav p{font-size:13px}
+ .nl-trace{grid-template-columns:90px 1fr;gap:8px}
+ .nl-trace b{font-size:21px}
+ .nl-battle,.nl-replay .wrap{width:calc(100% - 28px)}
+}
+@media (prefers-reduced-motion: reduce){
+ .nelson *{transition:none}
+}
