@@ -13,12 +13,25 @@ if ($('gallery')) {
   const stage = document.querySelector('.stage-img');
   const box = $('lightbox'), pane = box.querySelector('.lb-scroll'), large = document.createElement('img');
   large.id='large';
+  large.draggable=false;
   let current = 0, expanded = 0, trigger = null;
   const wrap = i => (i + picks.length) % picks.length;
   const number = i => String(i + 1).padStart(2, '0') + ' / ' + String(picks.length).padStart(2, '0');
   const byKey = k => picks.findIndex(p => p.dataset.key === k);
+  const sets=[...document.querySelectorAll('[data-set]')];
+  const pagesize=5;
+  function setGroup(group){
+    sets.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===group)));
+    picks.forEach((el,i)=>el.hidden=Math.floor(i/pagesize)!==group);
+  }
+  if(sets.length){
+    sets[0].parentElement.hidden=false;
+    sets.forEach((b,i)=>b.addEventListener('click',()=>selectView(i*pagesize)));
+    setGroup(0);
+  }
   function selectView(n, moveFocus=false) {
     current=wrap(n);
+    if(sets.length)setGroup(Math.floor(current/pagesize));
     const pick=picks[current], d=pick.dataset;
     stage.srcset=d.srcset;
     stage.src=d.normal;
@@ -159,3 +172,100 @@ if ($('topic')) {
     }
   };
 }
+// These are deterrents for casual saving. The public files themselves carry the mark.
+(() => {
+  const preview = '.study-img,#large,.fleet-frame,.nl-photo img,.nl-full img,.studio-film,.nl-movie video';
+  for (const type of ['dragstart','contextmenu']) {
+    document.addEventListener(type, e => {
+      if(e.target.closest?.(preview))e.preventDefault();
+    });
+  }
+  const clips=[...document.querySelectorAll('.studio-film,.nl-movie video')];
+  if(!clips.length)return;
+  const home=document.querySelector('.film-toggle');
+  const picker=document.querySelector('.clip-switch');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const manual=()=>motion.matches || navigator.connection?.saveData;
+  if(picker){
+    picker.hidden=false;
+    $('film-sea').hidden=true;
+  }
+  const sync=()=>{
+    if(!home)return;
+    const running=!clips[0].paused;
+    home.classList.toggle('playing', running);
+    home.querySelector('span').textContent=running?'Pause':'Play';
+    home.setAttribute('aria-label',running?'Pause preview':'Play preview');
+  };
+  const known=new WeakSet(), onscreen=new WeakSet(), resume=new WeakSet();
+  const start=(v)=>{
+    known.add(v);
+    v.muted=true;
+    v.play().catch(()=>sync());
+  };
+  const visible=v=>onscreen.has(v)&&!document.hidden&&!v.closest('[hidden]');
+  const update=v=>{
+    if(!visible(v)){
+      if(!v.paused && !v.ended && !document.fullscreenElement && !v.webkitDisplayingFullscreen){
+        resume.add(v);
+        v.pause();
+      }
+    }else if(!manual() && (!known.has(v)||resume.has(v))){
+      resume.delete(v);
+      start(v);
+    }
+  };
+  const observer='IntersectionObserver' in window?new IntersectionObserver(items=>{
+    for(const e of items){
+      if(e.intersectionRatio>=.45)onscreen.add(e.target);
+      if(e.intersectionRatio<.06)onscreen.delete(e.target);
+      update(e.target);
+    }
+  },{threshold:[0,.06,.45]}):null;
+  for(const v of clips){
+    v.muted=true;
+    v.addEventListener('play',()=>{
+      known.add(v);resume.delete(v);
+      for(const other of clips)if(other!==v){other.pause();resume.delete(other);}
+      sync();
+    });
+    v.addEventListener('seeking',()=>{known.add(v);resume.delete(v)});
+    v.addEventListener('pause',sync);
+    v.addEventListener('ended',sync);
+    v.addEventListener('error',()=>{
+      if(home){home.hidden=true;v.controls=true;}
+      const hint=document.createElement('p');
+      hint.className='clip-error';hint.textContent='Video unavailable. The still images below are available to browse.';
+      v.parentElement.append(hint);
+    },{once:true});
+    observer?.observe(v);
+  }
+  if(home){
+    sync();
+    home.hidden=false;
+    const toggle=()=>clips[0].paused?start(clips[0]):clips[0].pause();
+    home.addEventListener('click',toggle);
+    clips[0].addEventListener('click',toggle);
+  }
+  if(picker){
+    const choices=[...picker.querySelectorAll('[data-clip]')];
+    choices.forEach(b=>b.addEventListener('click',()=>{
+      const chosen=b.dataset.clip;
+      choices.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      clips.forEach(v=>{
+        v.hidden=v.dataset.reel!==chosen;
+        if(v.hidden){v.pause();resume.delete(v);}
+      });
+      $('clip-caption').textContent=chosen==='air'?'Aircraft over the fleet':'A view from the waterline';
+      start($('film-'+chosen));
+    }));
+  }
+  // A user who picks a measurement wants the frame to remain paused.
+  document.addEventListener('click',e=>{
+    const v=e.target.closest('[data-battle-at]')?$('nl-battle'):
+            e.target.closest('[data-tick],.nl-plot,#nl-seek')?$('nl-test'):null;
+    if(v){known.add(v);resume.delete(v);}
+  },true);
+  document.addEventListener('visibilitychange',()=>clips.forEach(update));
+  motion.addEventListener('change',()=>{if(manual())clips.forEach(v=>{resume.delete(v);v.pause()})});
+})();
