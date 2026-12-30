@@ -130,15 +130,6 @@ document.addEventListener('keydown', e => {
 document.addEventListener('focusin', e => { if (!head.contains(e.target)) setMenu(false); });
 document.addEventListener('click', e => { if (!head.contains(e.target)) setMenu(false); });
 window.matchMedia('(max-width: 800px)').addEventListener('change', () => setMenu(false));
-if ($('switch')) {
-  $('switch').hidden=false;
-  const plates=[...document.querySelectorAll('.visual')];
-  let active=0;
-  document.querySelectorAll('[data-step]').forEach(b => b.onclick=()=>{
-    active=(active+Number(b.dataset.step)+plates.length)%plates.length;
-    plates.forEach((item,i)=>item.hidden=i!==active);
-  });
-}
 if ($('explain')) {
   const picture=document.querySelector('.postfig img');
   const group=document.querySelectorAll('[data-angle]');
@@ -174,34 +165,32 @@ if ($('topic')) {
 }
 // These are deterrents for casual saving. The public files themselves carry the mark.
 (() => {
-  const preview = '.study-img,#large,.fleet-frame,.nl-photo img,.nl-full img,.studio-film,.nl-movie video';
+  const preview = '.study-img,#large,.fleet-frame,.nl-photo img,.nl-full img,.studio-film,.nl-movie video,.photo-study img,.sheet-view img';
   for (const type of ['dragstart','contextmenu']) {
     document.addEventListener(type, e => {
       if(e.target.closest?.(preview))e.preventDefault();
     });
   }
   const clips=[...document.querySelectorAll('.studio-film,.nl-movie video')];
-  if(!clips.length)return;
-  const home=document.querySelector('.film-toggle');
+  if(!clips.length||$('switch'))return;
   const picker=document.querySelector('.clip-switch');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const manual=()=>motion.matches || navigator.connection?.saveData;
   if(picker){
     picker.hidden=false;
-    $('film-sea').hidden=true;
+    const atSea=location.hash==='#at-sea';
+    $('film-sea').hidden=!atSea;
+    $('film-air').hidden=atSea;
+    if(atSea){
+      picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.clip==='sea')));
+      $('clip-caption').textContent='A view from the waterline';
+    }
   }
-  const sync=()=>{
-    if(!home)return;
-    const running=!clips[0].paused;
-    home.classList.toggle('playing', running);
-    home.querySelector('span').textContent=running?'Pause':'Play';
-    home.setAttribute('aria-label',running?'Pause preview':'Play preview');
-  };
   const known=new WeakSet(), onscreen=new WeakSet(), resume=new WeakSet();
   const start=(v)=>{
     known.add(v);
     v.muted=true;
-    v.play().catch(()=>sync());
+    v.play().catch(()=>{});
   };
   const visible=v=>onscreen.has(v)&&!document.hidden&&!v.closest('[hidden]');
   const update=v=>{
@@ -227,25 +216,14 @@ if ($('topic')) {
     v.addEventListener('play',()=>{
       known.add(v);resume.delete(v);
       for(const other of clips)if(other!==v){other.pause();resume.delete(other);}
-      sync();
     });
     v.addEventListener('seeking',()=>{known.add(v);resume.delete(v)});
-    v.addEventListener('pause',sync);
-    v.addEventListener('ended',sync);
     v.addEventListener('error',()=>{
-      if(home){home.hidden=true;v.controls=true;}
       const hint=document.createElement('p');
       hint.className='clip-error';hint.textContent='Video unavailable. The still images below are available to browse.';
       v.parentElement.append(hint);
     },{once:true});
     observer?.observe(v);
-  }
-  if(home){
-    sync();
-    home.hidden=false;
-    const toggle=()=>clips[0].paused?start(clips[0]):clips[0].pause();
-    home.addEventListener('click',toggle);
-    clips[0].addEventListener('click',toggle);
   }
   if(picker){
     const choices=[...picker.querySelectorAll('[data-clip]')];
