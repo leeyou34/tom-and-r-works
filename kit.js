@@ -23,3 +23,23 @@
   });
   refresh();
 })();
+(()=>{
+  const bar=document.getElementById('cmp-bar'),mode=document.getElementById('cmp-mode');
+  if(!bar)return;
+  const picks=[...bar.querySelectorAll('[data-cmp]')],pairs=picks.map(b=>document.getElementById(b.dataset.cmp));
+  const slider=document.createElement('input');
+  slider.type='range';slider.min=0;slider.max=100;slider.value=50;
+  slider.setAttribute('aria-label','Move the line between the 14-inch and 16-inch turrets');
+  let at=0,sliding=false;
+  const move=()=>{pairs[at].style.setProperty('--where',slider.value+'%');slider.setAttribute('aria-valuetext',slider.value+' percent 14-inch')};
+  function show(){
+    pairs.forEach((p,i)=>{p.hidden=i!==at;p.classList.toggle('sliding',sliding&&i===at)});
+    picks.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===at)));
+    mode.setAttribute('aria-pressed',String(sliding));mode.textContent=sliding?'Show side by side':'Slide to compare';
+    if(sliding){pairs[at].append(slider);move()}else slider.remove();
+  }
+  picks.forEach((b,i)=>b.addEventListener('click',()=>{at=i;show()}));
+  mode.addEventListener('click',()=>{sliding=!sliding;slider.value=50;show()});
+  slider.addEventListener('input',move);
+  bar.hidden=false;show();
+})();
