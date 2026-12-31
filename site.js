@@ -113,6 +113,42 @@ if ($('gallery')) {
     },{passive:false});
     el.addEventListener('touchcancel',()=>{start=null;});
   }
+  const versions=document.querySelector('.revision-switch');
+  if(versions){
+    // A revision switch keeps the same camera, thumbnail group and zoom target.
+    const paired=document.querySelector('.companions figure');
+    const snapshots=[...picks,paired].map((node,i)=>{
+      const image=node.querySelector('img'), d=node.dataset;
+      const photo=i===picks.length;
+      return {node,image,photo,now:{
+        normal:photo?image.getAttribute('src'):d.normal,
+        srcset:photo?image.getAttribute('srcset'):d.srcset,
+        large:d.large,thumb:image.getAttribute('src'),thumbset:image.getAttribute('srcset')
+      }};
+    });
+    versions.hidden=false;
+    versions.addEventListener('click',e=>{
+      const btn=e.target.closest('button[data-version]');
+      if(!btn||btn.getAttribute('aria-pressed')==='true')return;
+      const value=btn.dataset.version, previous=value==='0.3.0';
+      versions.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      for(const {node,image,photo,now} of snapshots){
+        const d=node.dataset;
+        const src=previous?{normal:d.prevNormal,srcset:d.prevSrcset,large:d.prevLarge,thumb:d.prevThumb,thumbset:d.prevThumb+' 240w'}:now;
+        if(!photo)Object.assign(d,{normal:src.normal,srcset:src.srcset,large:src.large});
+        image.srcset=photo?src.srcset:src.thumbset;
+        image.src=photo?src.normal:src.thumb;
+      }
+      for(const detail of document.querySelectorAll('[data-open] img')){
+        const pick=picks[byKey(detail.closest('button').dataset.open)].dataset;
+        detail.srcset=pick.srcset;
+        detail.src=pick.normal;
+      }
+      $('image-edition').textContent='Gallery v'+value;
+      $('paired-edition').textContent=' · America v'+value;
+      selectView(current);
+    });
+  }
   function deepLink(){
     const n=byKey(location.hash.replace(/^#view-/,''));
     if(n>=0)selectView(n);
@@ -165,7 +201,7 @@ if ($('topic')) {
 }
 // These are deterrents for casual saving. The public files themselves carry the mark.
 (() => {
-  const preview = '.study-img,#large,.fleet-frame,.nl-photo img,.nl-full img,.studio-film,.nl-movie video,.photo-study img,.sheet-view img';
+  const preview = '.study-img,#large,.fleet-frame,.nl-photo img,.nl-full img,.studio-film,.nl-movie video,.photo-study img,.sheet-view img,.pick-ship';
   for (const type of ['dragstart','contextmenu']) {
     document.addEventListener(type, e => {
       if(e.target.closest?.(preview))e.preventDefault();

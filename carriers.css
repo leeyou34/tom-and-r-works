@@ -48,3 +48,16 @@
  .change-note li{font-size:16px}
  .change-note li b{font-size:13px}
 }
+.revision-switch{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.revision-switch>span{color:var(--slate);font-size:14px;margin-right:auto}
+.revision-switch button{border:1px solid #506371;font:600 14px var(--mono);min-height:44px;padding:0 15px}
+.revision-switch [aria-pressed=true]{border-color:var(--brass);color:#101820;background:#daba80}
+.revision-switch button:hover{border-color:#daba80}
+.pose-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3.2vw,46px);margin-top:38px}
+.pose-pair img{width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;background:#111f29}
+.pose-pair figcaption{color:#bdcdd8;font-size:14px;line-height:1.45;margin-top:10px}
+@media(max-width:660px){
+ .pose-pair{grid-template-columns:1fr;gap:28px}
+ .revision-switch button{padding:0 10px;font-size:13px}
+ .revision-switch>span{font-size:13px}
+}

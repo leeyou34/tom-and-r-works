@@ -13,7 +13,7 @@
   const slide = () => slides[active];
   const clip = () => slide().querySelector('video');
   const duration = () => Number(slide().dataset.ms);
-  const permitted = () => running && inView && !document.hidden;
+  const permitted = () => running && inView && !document.hidden && !held;
   const paint = amount => {
     stops[active].firstElementChild.style.transform = 'scaleX(' + amount + ')';
   };
@@ -35,7 +35,7 @@
     const video = clip();
     if (video) {
       video.muted = true;
-      if (firstPlay && video.readyState) video.currentTime = 0;
+      if (firstPlay) video.currentTime = Number(video.dataset.cue || 0);
       firstPlay = false;
       // Keep rotating through the poster and stills if autoplay is unavailable.
       video.play().catch(() => {});
@@ -59,7 +59,7 @@
     const old = clip();
     if (old) {
       old.pause();
-      if (old.readyState) old.currentTime = 0;
+      if (old.readyState) old.currentTime = Number(old.dataset.cue || 0);
     }
     paint(0);
     const refocus = slide().contains(document.activeElement);
@@ -71,6 +71,15 @@
     if (refocus) slide().querySelector('a').focus({preventScroll:true});
     refresh();
   }
+  // Do not advance while a finger or mouse is pressing a product photo.
+  let held = false;
+  display.addEventListener('pointerdown',e => {
+    if (e.target.closest('a') && running) { held=true; refresh(); }
+  });
+  const release = () => { if (held) { held=false; refresh(); } };
+  window.addEventListener('pointerup',release);
+  window.addEventListener('pointercancel',release);
+  window.addEventListener('blur',release);
   function changePlayback() { running = !running; refresh(); }
   toggle.addEventListener('click',changePlayback);
   for (const el of box.querySelectorAll('[data-step]')) {
